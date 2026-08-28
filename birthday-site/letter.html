@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>편지</title>
+
+
+    <style>
+
+
+        /* ==================================================
+           기본 설정
+        ================================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+
+            width: 100%;
+            min-height: 100%;
+
+            background: black;
+        }
+
+
+        body {
+            min-height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            overflow: hidden;
+        }
+
+
+        /* ==================================================
+           편지 화면
+        ================================================== */
+
+        .letter-screen {
+            width: 100%;
+            min-height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            padding: 40px;
+        }
+
+
+        /* ==================================================
+           편지 이미지
+        ================================================== */
+
+        .my-letter {
+            max-width: 90vw;
+            max-height: 90vh;
+
+            width: auto;
+            height: auto;
+
+            object-fit: contain;
+
+            display: block;
+        }
+
+
+        /* ==================================================
+           PDF 다운로드 버튼
+        ================================================== */
+
+        .pdf-button {
+            position: fixed;
+
+            left: 30px;
+            bottom: 30px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            min-width: 150px;
+            height: 45px;
+
+            padding: 0 15px;
+
+            border: 1px solid #777;
+
+            background: #111;
+            color: #aaa;
+
+            text-decoration: none;
+
+            font-size: 14px;
+
+            transition:
+                background 0.2s ease,
+                color 0.2s ease;
+        }
+
+
+        .pdf-button:hover {
+            background: #222;
+
+            color: white;
+        }
+
+
+        /* ==================================================
+           음악 영역
+        ================================================== */
+
+        #musicArea {
+            position: fixed;
+
+            right: 30px;
+            bottom: 30px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            gap: 4px;
+
+            z-index: 100;
+        }
+
+
+        /* ==================================================
+           음악 안내
+        ================================================== */
+
+        #musicHint {
+            margin: 0;
+
+            color: #666;
+
+            font-size: 11px;
+
+            font-weight: 400;
+
+            opacity: 0.8;
+
+            white-space: nowrap;
+        }
+
+
+        /* ==================================================
+           음악 버튼
+        ================================================== */
+
+        #musicButton {
+            min-width: 130px;
+            height: 45px;
+
+            padding: 0 18px;
+
+            border: 1px solid #777;
+
+            background: #111;
+            color: #aaa;
+
+            font-size: 15px;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s ease,
+                color 0.2s ease;
+        }
+
+
+        #musicButton:hover {
+            background: #222;
+
+            color: white;
+        }
+
+
+        /* ==================================================
+           작은 화면
+        ================================================== */
+
+        @media (max-width: 600px) {
+
+            .letter-screen {
+                padding: 20px;
+            }
+
+
+            .my-letter {
+                max-width: 94vw;
+                max-height: 78vh;
+            }
+
+
+            .pdf-button {
+                left: 15px;
+                bottom: 15px;
+
+                min-width: 130px;
+
+                height: 40px;
+
+                font-size: 12px;
+            }
+
+
+            #musicArea {
+                right: 15px;
+                bottom: 15px;
+            }
+
+
+            #musicButton {
+                min-width: 110px;
+
+                height: 40px;
+
+                font-size: 12px;
+            }
+
+
+            #musicHint {
+                font-size: 9px;
+            }
+
+        }
+
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ==================================================
+         편지
+    ================================================== -->
+
+    <main class="letter-screen">
+
+
+        <img
+            src="images/my-letter.jpg"
+            class="my-letter"
+            alt="편지"
+        >
+
+
+    </main>
+
+
+
+    <!-- ==================================================
+         PDF 다운로드
+         
+         실제 파일:
+         files/my-letter.pdf
+    ================================================== -->
+
+    <a
+        href="files/my-letter.pdf"
+        download="교주님께_드리는_편지.pdf"
+        class="pdf-button"
+    >
+        편지 PDF로 저장
+    </a>
+
+
+
+    <!-- ==================================================
+         생일 노래
+         
+         실제 파일:
+         music/music.birthday.mp3
+    ================================================== -->
+
+    <audio
+        id="bgMusic"
+        src="music/music.birthday.mp3"
+        autoplay
+        loop
+        preload="auto"
+    ></audio>
+
+
+
+    <!-- ==================================================
+         음악 버튼
+    ================================================== -->
+
+    <div id="musicArea">
+
+
+        <p id="musicHint">
+            자동재생이 안 될 경우 눌러주세요
+        </p>
+
+
+        <button id="musicButton">
+            ♪ 음악 재생
+        </button>
+
+
+    </div>
+
+
+
+    <script>
+
+
+        const music =
+            document.getElementById(
+                "bgMusic"
+            );
+
+
+        const musicButton =
+            document.getElementById(
+                "musicButton"
+            );
+
+
+        const musicArea =
+            document.getElementById(
+                "musicArea"
+            );
+
+
+
+        /* ==================================================
+           자동재생
+        ================================================== */
+
+        music.play()
+            .then(
+                function () {
+
+                    musicArea.style.display =
+                        "none";
+
+                }
+            )
+            .catch(
+                function () {
+
+                    musicArea.style.display =
+                        "flex";
+
+                }
+            );
+
+
+
+        /* ==================================================
+           음악 버튼
+        ================================================== */
+
+        musicButton.addEventListener(
+            "click",
+            function () {
+
+
+                music.play()
+                    .then(
+                        function () {
+
+                            musicArea.style.display =
+                                "none";
+
+                        }
+                    )
+                    .catch(
+                        function () {
+
+                            musicArea.style.display =
+                                "flex";
+
+                        }
+                    );
+
+            }
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>

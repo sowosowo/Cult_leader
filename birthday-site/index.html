@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>교주님</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+    <!-- ==================================================
+         ① 시작 화면
+    ================================================== -->
+
+    <section id="opening-screen">
+    </section>
+
+
+    <!-- ==================================================
+         노크 소리
+         
+         실제 파일:
+         music/knock.mp3
+    ================================================== -->
+
+    <audio
+        id="knockSound"
+        src="music/knock.mp3"
+        preload="auto"
+    ></audio>
+
+
+    <!-- 자동재생 실패 시 안내 -->
+
+    <p id="sound-help">
+        소리가 들리지 않는다면 화면을 한 번 눌러주세요
+    </p>
+
+
+
+    <!-- ==================================================
+         ② 스토리 화면
+    ================================================== -->
+
+    <section id="story-screen">
+
+
+        <!-- 스토리 사진 -->
+
+        <img
+            id="story-image"
+            src=""
+            alt="스토리 이미지"
+        >
+
+
+        <!-- 대화 -->
+
+        <div id="dialogue-box">
+        </div>
+
+
+        <!--
+            3번째:
+            혼인신고서 사진 클릭 안내
+
+            8번째:
+            편지 클릭 안내
+        -->
+
+        <p id="story-guide"></p>
+
+
+        <!-- 다음 버튼 -->
+
+        <button id="next-button">
+            네
+        </button>
+
+
+    </section>
+
+
+
+    <!-- ==================================================
+         ③ 이름 입력 화면
+    ================================================== -->
+
+    <section id="name-screen">
+
+
+        <main class="screen">
+
+
+            <!-- ★ 여기에서 문구 수정 -->
+
+            <h1>
+                이름을 적어주세요
+            </h1>
+
+
+            <div class="input-area">
+
+                <label for="name-input">
+                    이름:
+                </label>
+
+
+                <input
+                    type="text"
+                    id="name-input"
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <button
+                id="name-button"
+                class="confirm-button"
+            >
+                확인
+            </button>
+
+
+            <p
+                id="name-error"
+                class="error-message"
+            ></p>
+
+
+        </main>
+
+
+    </section>
+
+
+
+    <!-- ==================================================
+         ④ 생일 입력 화면
+    ================================================== -->
+
+    <section id="birthday-screen">
+
+
+        <main class="screen">
+
+
+            <!-- ★ 여기에서 문구 수정 -->
+
+            <h1>
+                생일을 입력해주세요
+            </h1>
+
+
+            <!-- ★ 여기에서 설명 수정 -->
+
+            <p id="birthday-description">
+                nn/nn 으로 입력 해주세요
+            </p>
+
+
+            <input
+                type="text"
+                id="birthday-input"
+                maxlength="5"
+                autocomplete="off"
+            >
+
+
+            <button
+                id="birthday-button"
+                class="confirm-button"
+            >
+                확인
+            </button>
+
+
+            <p
+                id="birthday-error"
+                class="error-message"
+            ></p>
+
+
+        </main>
+
+
+    </section>
+
+
+
+    <!-- ==================================================
+         ⑤ 혼인신고서 확대 화면
+         
+         3번째 사진을 클릭하면 나타남
+    ================================================== -->
+
+    <div id="marriage-overlay">
+
+    <div id="marriage-content">
+
+        <img
+            src="images/혼인신고서.jpg"
+            id="marriage-image"
+            alt="혼인신고서"
+        >
+
+        <p id="marriage-timer">
+            3초 뒤 자동으로 닫힙니다
+        </p>
+
+    </div>
+
+</div>
+
+
+
+    <!-- ==================================================
+         JAVASCRIPT
+    ================================================== -->
+
+    <script>
+
+
+        /* ==================================================
+           8개 스토리
+           
+           ★★★★★★★★★★★★★★★★★★★★★★★★★★★
+           여기에서 사진 / 대화 / 버튼 문구 수정
+           ★★★★★★★★★★★★★★★★★★★★★★★★★★★
+
+           줄바꿈:
+           text 안에서 \n 사용
+
+           예:
+           text: "안녕하세요.\n오늘은 날씨가 좋네요."
+
+           → 화면에서는 두 줄로 표시됨
+        ================================================== */
+
+        const storyData = [
+
+
+            /* ==============================================
+               1번째
+            ============================================== */
+
+            {
+                image: "images/scene1.jpg",
+
+                text:
+                    "안녕하세요 교주님? 일일 편지배달부 소우에요! \n 교주님의 생일을 축하하기 위한 편지가 한통 와서 전달 드립니다! ",
+
+                button:
+                    "오 빨리 줘"
+            },
+
+
+            /* ==============================================
+               2번째
+            ============================================== */
+
+            {
+                image: "images/scene2.jpg",
+
+                text:
+                    "아 맞다. 요즘 오배송 사고 때문에 수령 시 본인확인 절차가 필요해요",
+
+                button:
+                    "복잡한건 싫은디?"
+            },
+
+
+            /* ==============================================
+               3번째
+
+               ★ 사진 클릭 가능
+               ★ 혼인신고서 확대
+            ============================================== */
+
+            {
+                image: "images/scene3.jpg",
+
+                text:
+                    "자! 여기에 사인만 해주시면 됩니다!!",
+
+                button:
+                    "이거 문서가 이상한데?",
+
+                marriageClick:
+                    true,
+
+                guide:
+                    "사진을 클릭하면 크게 볼 수 있습니다."
+            },
+
+
+            /* ==============================================
+               4번째
+
+               ★ 버튼 없음
+               ★ 자리 유지
+               ★ 0.5초 후 자동 이동
+            ============================================== */
+
+            {
+                image: "images/scene4.jpg",
+
+                text:
+                    "쳇.",
+
+                autoNext:
+                    true
+            },
+
+
+            /* ==============================================
+               5번째
+
+               ★ 네 버튼 클릭
+               → 이름 입력
+            ============================================== */
+
+            {
+                image: "images/scene5.jpg",
+
+                text:
+                    "...수령확인서에..이름과..생일..적어주세요..",
+
+                button:
+                    "...;;"
+            },
+
+
+            /* ==============================================
+               6번째
+            ============================================== */
+
+            {
+                image: "images/scene6.jpg",
+
+                text:
+                    "자! 편지 여기있습니다요! 생신을 진심으로 축하드려요!",
+
+                button:
+                    "..근데 주소는 어떻게 안거야?"
+            },
+
+
+            /* ==============================================
+               7번째
+            ============================================== */
+
+            {
+                image: "images/scene7.jpg",
+
+                text:
+                    "주소요..? 아..; 그..; 음.. ㅋㅋ 큼.",
+
+                button:
+                    "...."
+            },
+
+
+            /* ==============================================
+               8번째
+
+               ★ 사진 클릭
+               → letter.html
+            ============================================== */
+
+            {
+                image: "images/scene8.jpg",
+
+                text:
+                    "주소는 중요한게 아니에요!!! \n 자!!! 편지!!! 편지 받으세요!!! 이게 중요한거자나요!!!",
+
+                clickable:
+                    true,
+
+                guide:
+                    "편지를 클릭하세요"
+            }
+
+        ];
+
+
+
+        /* ==================================================
+           HTML 요소 가져오기
+        ================================================== */
+
+        const openingScreen =
+            document.getElementById(
+                "opening-screen"
+            );
+
+
+        const storyScreen =
+            document.getElementById(
+                "story-screen"
+            );
+
+
+        const nameScreen =
+            document.getElementById(
+                "name-screen"
+            );
+
+
+        const birthdayScreen =
+            document.getElementById(
+                "birthday-screen"
+            );
+
+
+        const knockSound =
+            document.getElementById(
+                "knockSound"
+            );
+
+
+        const soundHelp =
+            document.getElementById(
+                "sound-help"
+            );
+
+
+        const storyImage =
+            document.getElementById(
+                "story-image"
+            );
+
+
+        const dialogueBox =
+            document.getElementById(
+                "dialogue-box"
+            );
+
+
+        const storyGuide =
+            document.getElementById(
+                "story-guide"
+            );
+
+
+        const nextButton =
+            document.getElementById(
+                "next-button"
+            );
+
+
+        const nameInput =
+            document.getElementById(
+                "name-input"
+            );
+
+
+        const nameButton =
+            document.getElementById(
+                "name-button"
+            );
+
+
+        const nameError =
+            document.getElementById(
+                "name-error"
+            );
+
+
+        const birthdayInput =
+            document.getElementById(
+                "birthday-input"
+            );
+
+
+        const birthdayButton =
+            document.getElementById(
+                "birthday-button"
+            );
+
+
+        const birthdayError =
+            document.getElementById(
+                "birthday-error"
+            );
+
+
+        const marriageOverlay =
+            document.getElementById(
+                "marriage-overlay"
+            );
+
+
+
+        /* ==================================================
+           현재 스토리 번호
+        ================================================== */
+
+        let currentStory = 0;
+
+
+        /* 4번째 자동 이동용 타이머 */
+
+        let autoNextTimer = null;
+
+
+        /* 혼인신고서 자동 닫기용 타이머 */
+
+        let marriageTimer = null;
+
+
+
+        /* ==================================================
+           스토리 보여주기
+        ================================================== */
+
+        function showStory() {
+
+
+            const story =
+                storyData[currentStory];
+
+
+            /* ----------------------------------------------
+               기존 타이머 제거
+            ---------------------------------------------- */
+
+            clearTimeout(
+                autoNextTimer
+            );
+
+
+            clearTimeout(
+                marriageTimer
+            );
+
+
+            /* ----------------------------------------------
+               기본 상태
+            ---------------------------------------------- */
+
+            storyImage.src =
+                story.image;
+
+
+            dialogueBox.textContent =
+                story.text;
+
+
+            nextButton.textContent =
+                story.button || "네";
+
+
+            nextButton.style.visibility =
+                "visible";
+
+
+            storyGuide.textContent =
+                "";
+
+
+            storyGuide.style.display =
+                "none";
+
+
+            storyImage.classList.remove(
+                "clickable"
+            );
+
+
+            storyImage.onclick =
+                null;
+
+
+
+            /* ==================================================
+               3번째
+               
+               사진 클릭 → 혼인신고서
+            ================================================== */
+
+            if (story.marriageClick) {
+
+
+                storyImage.classList.add(
+                    "clickable"
+                );
+
+
+                storyGuide.textContent =
+                    story.guide;
+
+
+                storyGuide.style.display =
+                    "block";
+
+
+                storyImage.onclick =
+                    function () {
+
+
+                        /* 이전 타이머 제거 */
+
+                        clearTimeout(
+                            marriageTimer
+                        );
+
+
+                        /* 혼인신고서 표시 */
+
+                        marriageOverlay.style.display =
+                            "flex";
+
+
+                        /* 3초 후 사라짐 */
+
+                        marriageTimer =
+                            setTimeout(
+                                function () {
+
+                                    marriageOverlay.style.display =
+                                        "none";
+
+                                },
+                                3000
+                            );
+
+                    };
+
+            }
+
+
+
+            /* ==================================================
+               4번째
+               
+               버튼은 숨기지만 자리 유지
+               0.5초 후 자동 이동
+            ================================================== */
+
+            if (story.autoNext) {
+
+
+                nextButton.style.visibility =
+                    "hidden";
+
+
+                autoNextTimer =
+                    setTimeout(
+                        function () {
+
+                            goToNextStory();
+
+                        },
+                        500
+                    );
+
+            }
+
+
+
+            /* ==================================================
+               8번째
+               
+               사진 클릭 → letter.html
+            ================================================== */
+
+            if (story.clickable) {
+
+
+                nextButton.style.visibility =
+                    "hidden";
+
+
+                storyGuide.textContent =
+                    story.guide;
+
+
+                storyGuide.style.display =
+                    "block";
+
+
+                storyImage.classList.add(
+                    "clickable"
+                );
+
+
+                storyImage.onclick =
+                    function () {
+
+
+                        window.location.href =
+                            "letter.html";
+
+                    };
+
+            }
+
+        }
+
+
+
+        /* ==================================================
+           다음 스토리로 이동
+        ================================================== */
+
+        function goToNextStory() {
+
+
+            clearTimeout(
+                autoNextTimer
+            );
+
+
+            currentStory++;
+
+
+
+            /* ==================================================
+               5번째 이야기를 끝낸 뒤
+               
+               5번째 index = 4
+               
+               네 버튼을 누르면
+               currentStory = 5
+               
+               → 이름 입력
+            ================================================== */
+
+            if (
+                currentStory === 5
+            ) {
+
+
+                storyScreen.style.display =
+                    "none";
+
+
+                nameScreen.style.display =
+                    "block";
+
+
+                nameInput.focus();
+
+
+                return;
+
+            }
+
+
+
+            /* ----------------------------------------------
+               아직 스토리가 남아있으면
+            ---------------------------------------------- */
+
+            if (
+                currentStory <
+                storyData.length
+            ) {
+
+
+                showStory();
+
+            }
+
+        }
+
+
+
+        /* ==================================================
+           네 버튼
+        ================================================== */
+
+        nextButton.addEventListener(
+            "click",
+            function () {
+
+
+                goToNextStory();
+
+            }
+        );
+
+
+
+        /* ==================================================
+           노크 소리가 끝나면
+           → 1번째 스토리
+        ================================================== */
+
+        knockSound.addEventListener(
+            "ended",
+            function () {
+
+
+                openingScreen.style.display =
+                    "none";
+
+
+                storyScreen.style.display =
+                    "flex";
+
+
+                currentStory = 0;
+
+
+                showStory();
+
+            }
+        );
+
+
+
+        /* ==================================================
+           노크 소리 자동재생
+        ================================================== */
+
+        function startKnock() {
+
+
+            knockSound.play()
+                .then(
+                    function () {
+
+
+                        soundHelp.style.display =
+                            "none";
+
+                    }
+                )
+                .catch(
+                    function () {
+
+
+                        soundHelp.style.display =
+                            "block";
+
+                    }
+                );
+
+        }
+
+
+
+        /* ==================================================
+           자동재생 실패 시
+           화면 클릭으로 노크 재생
+        ================================================== */
+
+        document.addEventListener(
+            "click",
+            function () {
+
+
+                if (
+                    knockSound.paused &&
+                    openingScreen.style.display !== "none"
+                ) {
+
+
+                    knockSound.play()
+                        .then(
+                            function () {
+
+
+                                soundHelp.style.display =
+                                    "none";
+
+                            }
+                        );
+
+                }
+
+            }
+        );
+
+
+
+        /* ==================================================
+           페이지 시작
+        ================================================== */
+
+        window.addEventListener(
+            "load",
+            function () {
+
+
+                startKnock();
+
+            }
+        );
+
+
+
+        /* ==================================================
+           이름 확인
+           
+           정답:
+           검열
+           박검열
+        ================================================== */
+
+        nameButton.addEventListener(
+            "click",
+            function () {
+
+
+                const name =
+                    nameInput.value.trim();
+
+
+                if (
+                    name === "검열" ||
+                    name === "박검열"
+                ) {
+
+
+                    nameScreen.style.display =
+                        "none";
+
+
+                    birthdayScreen.style.display =
+                        "block";
+
+
+                    birthdayInput.focus();
+
+                }
+
+                else {
+
+
+                    /* ★ 틀렸을 때 */
+
+                    nameError.textContent =
+                        "ㅋㅋ바보";
+
+
+                    nameInput.value = "";
+
+
+                    nameInput.focus();
+
+                }
+
+            }
+        );
+
+
+
+        /* ==================================================
+           이름 엔터키
+        ================================================== */
+
+        nameInput.addEventListener(
+            "keydown",
+            function (event) {
+
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+
+                    nameButton.click();
+
+                }
+
+            }
+        );
+
+
+
+        /* ==================================================
+           생일 확인
+           
+           정답:
+           08/29
+        ================================================== */
+
+        birthdayButton.addEventListener(
+            "click",
+            function () {
+
+
+                const birthday =
+                    birthdayInput.value.trim();
+
+
+                if (
+                    birthday === "08/29"
+                ) {
+
+
+                    birthdayScreen.style.display =
+                        "none";
+
+
+                    storyScreen.style.display =
+                        "flex";
+
+
+                    /*
+                       6번째 스토리
+                       배열 번호 = 5
+                    */
+
+                    currentStory = 5;
+
+
+                    showStory();
+
+                }
+
+                else {
+
+
+                    /* ★ 틀렸을 때 */
+
+                    birthdayError.textContent =
+                        "ㅋㅋ바보";
+
+
+                    birthdayInput.value = "";
+
+
+                    birthdayInput.focus();
+
+                }
+
+            }
+        );
+
+
+
+        /* ==================================================
+           생일 엔터키
+        ================================================== */
+
+        birthdayInput.addEventListener(
+            "keydown",
+            function (event) {
+
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+
+                    birthdayButton.click();
+
+                }
+
+            }
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>
